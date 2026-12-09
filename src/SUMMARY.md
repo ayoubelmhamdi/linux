@@ -6,6 +6,7 @@
 
 - [Linux](./README.md)
   - [Driver](./driver.md)
+  - [display manager](./dm.md)
 
   - [Suckless](./suckless.md)
     - [Ubuntu](./suckless-ubu.md)
