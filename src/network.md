@@ -1,3 +1,10 @@
+# DNS
+
+it's prevent tailscale from override the `/etc/resolv.conf`. he try to help people to avoid editing manually the servers in ~/.ssh/config by exposing the host available on tailscalle logins, this route is sobstupied, why we complicate dns to aomething can handle by simplr bash script.
+```bash
+sudo tailscale set --accept-dns=false
+```
+
 # EASY AND FAST FILE SHARING FROM THE COMMAND-LINE.
 
 | Service     | Command to Upload File              | Status |
