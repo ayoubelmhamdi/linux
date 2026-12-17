@@ -34,3 +34,13 @@ DesktopNames=dwm
 
 - `zsh -l` : login shell if can help me to source `~/.zsh_profile`
 - if this file `/home/mhamdi/.xinitrc` have shebang, we may use it without `zsh -l` and if not care about previous axe.
+
+
+# SETUP NEW LINUX
+
+npm config set prefix "$HOME/.local"
+```bash
+mkdir -p ~/.local/bin
+mkdir -p ~/.local/lib
+npm config set prefix "$HOME/.local"
+```
