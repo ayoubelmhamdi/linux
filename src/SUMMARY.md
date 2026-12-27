@@ -112,3 +112,6 @@ ______________________________________________________________________
   - [Screanshot](./information/screanshot.md)
   - [use non compatible binnary](./information/binnary.md)
   - [pyTorch](./information/pytorch.md)
+
+- [Online](./online.md)
+  - [Oracle VM](./oracle-vm.md)
