@@ -1,3 +1,38 @@
+# MULTI PROXY:
+
+opening a port (8443) to convert the ssh -D sockes into website is awesome:
+```bash
+export ANTHROPIC_AUTH_TOKEN="sk-..."
+export ANTHROPIC_DEFAULT_OPUS_MODEL='gpt-6-1-terra'
+export ANTHROPIC_BASE_URL='https://provider.ai:8443/api'
+
+claude
+```
+
+- first we need an ssh vpn: jantite provide two kinds of vpns, we should shoose the ssh ones.
+```bash
+$ cat ~/.ssh/config
+Host usa6
+    HostName usa6.vpnjantit.com
+    User myname-vpnjantit.com
+    Port 22
+    DynamicForward 127.0.0.1:1171
+    ServerAliveInterval 30
+    ExitOnForwardFailure yes
+
+$ cat /rand/bilberry-15761-ovpn/ovpn-configs/ovpn-ssh
+#!/bin/sh
+echo 'myPassW@rd'
+
+$ SSH_ASKPASS="/rand/bilberry-15761-ovpn/ovpn-configs/ovpn-ssh" SSH_ASKPASS_REQUIRE=force ssh -N -L "8443:coarena.ai:443" usa6
+
+# to test if usa6 works, we use port from DynamicForward of ~/.ssh/config
+curl --socks5-hostname 127.0.0.1:1171 https://ifconfig.me
+```
+
+
+---------------------------------------------
+
 # DNS
 - tailscalle issue
 -  resolvconf help NetworkManager cache DNS.
