@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-38b4e3f2.js";
+            window.path_to_searchindex_js = "searchindex-1085a2da.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-87864a59.js"></script>
@@ -183,6 +183,19 @@
                         <ul>
 <li><a href="./oracle-vm.html">Oracle vm</a></li>
 </ul>
+<pre><code class="language-bash">ip="203.0.113.25"
+instance_id="i-0b7c12ada840f70ab"
+gh_group=$(aws ec2 describe-instances --instance-ids $instance_id --region $AWS_REGION --query 'Reservations[0].Instances[0].SecurityGroups[0].GroupId' --output text)
+
+aws ec2 authorize-security-group-ingress --group-id $gh_group --ip-permissions "IpProtocol=udp,FromPort=60000,ToPort=61000,IpRanges=[{CidrIp=$ip/32,Description=Mosh}]" --region $AWS_REGION
+
+
+aws ec2 revoke-security-group-ingress --group-id $gh_group --security-group-rule-ids $instance_id --region $AWS_REGION
+
+aws ec2 authorize-security-group-ingress --group-id $gh_group --ip-permissions "IpProtocol=udp,FromPort=60000,ToPort=61000,IpRanges=[{CidrIp=$ip/32,Description=Mosh}]" --region $AWS_REGION
+
+
+</code></pre>
 
                     </main>
 
