@@ -1,4 +1,71 @@
 # MULTI PROXY:
+## using list of IPs from webshare
+
+```bash
+LITELLM_MASTER_KEY="sk-044bd81a556c8662..." litellm --config config.yaml --port 4000 --detailed_debug
+ANTHROPIC_AUTH_TOKEN="sk-044bd81a556c8662..." ANTHROPIC_DEFAULT_OPUS_MODEL='auto' ANTHROPIC_BASE_URL='http://0.0.0.0:4000' claude --model auto
+```
+
+```yaml
+litellm_settings:
+  drop_params: false
+  request_timeout: 60      # a hanging provider can no longer block for 120s
+  use_chat_completions_url_for_anthropic_messages: true
+
+router_settings:
+  routing_strategy: latency-based-routing
+  enable_pre_call_checks: true
+  num_retries: 4           # enough to walk order 1 -> 4
+  allowed_fails: 3
+  cooldown_time: 30
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+
+
+model_list:
+  - model_name: auto
+    litellm_params:
+      model: anthropic/gpt-6-2-sol
+      api_base: https://coarena.ai:8443/api/
+      api_key: os.environ/COARENA_API_KEY03
+      order: 1
+    model_info: { supports_vision: true, supports_reasoning: true }
+
+
+  - model_name: auto
+    litellm_params:
+      model: anthropic/gpt-6-2-sol
+      api_base: https://coarena.ai:8444/api
+      api_key: os.environ/COARENA_API_KEY02
+      order: 1
+    model_info: { supports_vision: true, supports_reasoning: true }
+```
+
+```bash
+#!/bin/bash
+
+set -euo pipefail
+
+url_list="https://proxy.webshare.io/api/v2/proxy/list/download/$token/-/any/username/direct/-/?plan_id=7671821"
+
+list=$(curl -fsSL "$url_list" | tr -d '\r')
+
+for i in $(seq 1 10); do
+  line=$(echo "$list" | sed -n "${i}p")
+  [ -z "$line" ] && continue
+  ip=$(echo "$line" | cut -d: -f1)
+  port=$(echo "$line" | cut -d: -f2)
+  auth=$(echo "$line" | cut -d: -f3,4)
+  socat TCP-LISTEN:$((i+8442)),bind=127.0.0.1,fork,reuseaddr PROXY:$ip:coarena.ai:443,proxyport=$port,proxyauth=$auth &
+done
+
+sleep 1
+ss -ltnp | grep -E '8443|8444|8445|8446|8447|8448|8449|8450|8451|8452' | sort
+```
+
+
+## using ssh
 
 opening a port (8443) to convert the ssh -D sockes into website is awesome:
 ```bash
