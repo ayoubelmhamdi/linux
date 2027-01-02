@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-1085a2da.js";
+            window.path_to_searchindex_js = "searchindex-4774a354.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-87864a59.js"></script>
@@ -180,58 +180,7 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="create-oracle-vm"><a class="header" href="#create-oracle-vm">Create Oracle VM</a></h1>
-<p>To set up a free VPS on <code>cloud.oracle.com</code>, you should use a specific RSA key.</p>
-<h2 id="1-generate-the-rsa-key-pair"><a class="header" href="#1-generate-the-rsa-key-pair">1. Generate the RSA key pair</a></h2>
-<pre><code class="language-bash">openssl genrsa -out ~/.ssh/oracle-private.pem 4096 &amp;&amp; \
-openssl rsa -in ~/.ssh/oracle-private.pem -pubout -out ~/.ssh/oracle-public-pem.pem &amp;&amp; \
-chmod 600 ~/.ssh/oracle-private.pem &amp;&amp; chmod 644 ~/.ssh/oracle-public-pem.pem
-</code></pre>
-<h2 id="2-upload-the-public-key-to-oracle"><a class="header" href="#2-upload-the-public-key-to-oracle">2. Upload the public key to Oracle</a></h2>
-<p>Upload the public key into Oracle under <strong>My Profile → API Keys</strong>.</p>
-<p>Oracle will generate a config text, then copy it and paste it into <code>~/.oci/config</code>, then update/edit the private key path inside <code>~/.oci/config</code>.</p>
-<h2 id="3-verify-the-fingerprint"><a class="header" href="#3-verify-the-fingerprint">3. Verify the fingerprint</a></h2>
-<p>The fingerprint shown on the webpage after uploading the public key should match the local key (uploading or pasting to the wrong key may produce a different fingerprint).</p>
-<p>The fingerprint is shown like:</p>
-<pre><code>23:d7:ad:69:dc:19:a7:d9:c1:20:e6:34:1b:a3:7d:a6
-</code></pre>
-<p>To check if they match:</p>
-<pre><code class="language-bash">$ python - &lt;&lt;'PY'
-import os
-import oci
-config = oci.config.from_file("~/.oci/config", "DEFAULT")
-key = os.path.abspath(os.path.expanduser(config["key_file"]))
-print("key_file:", key)
-print("exists:", os.path.exists(key))
-print("readable:", os.access(key, os.R_OK))
-PY
-
-# key_file: /home/ubuntu/oracle-freetier-instance-creation/oci_api_private_key.pem
-# exists: True
-# readable: True
-
-# use the same $KEY as above:
-$ KEY="/home/ubuntu/oracle-freetier-instance-creation/oci_api_private_key.pem"
-openssl pkey -in "$KEY" -check -noout
-openssl pkey -in "$KEY" -pubout -outform DER | openssl md5 -c
-# Key is valid
-# MD5(stdin)= 23:d7:ad:69:dc:19:a7:d9:c1:20:e6:34:1b:a3:7d:a6
-</code></pre>
-<h2 id="4-test-that-oci-works"><a class="header" href="#4-test-that-oci-works">4. Test that OCI works</a></h2>
-<pre><code class="language-bash">#!/usr/bin/env python3
-import oci
-
-config = oci.config.from_file("~/.oci/config", "DEFAULT")
-oci.config.validate_config(config)
-
-identity = oci.identity.IdentityClient(config)
-response = identity.get_user(config["user"])
-
-print(response.status)
-print(response.data.id)
-print(response.data.name)
-</code></pre>
-
+                        
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">

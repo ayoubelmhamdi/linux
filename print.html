@@ -36,7 +36,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-1085a2da.js";
+            window.path_to_searchindex_js = "searchindex-4774a354.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-87864a59.js"></script>
@@ -1945,9 +1945,41 @@ conda install \
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="online"><a href="#online" class="header">Online</a></h1>
+<h3 id="oracle-vm"><a class="header" href="#oracle-vm"><a href="#oracle-vm-1">Oracle vm</a></a></h3>
+<p>allow MOSH on <code>ORACLE VM</code>
+search for ingress in security_lists in vnc or subnet: start from this link: https://cloud.oracle.com/networking/vcns/</p>
+<p>latest (2027-01-01):</p>
 <ul>
-<li><a href="#create-oracle-vm">Oracle vm</a></li>
+<li>Virtual Cloud Networks (select vnc from the list)</li>
+<li>securyty TAB</li>
+<li>Security Lists (security list from the list)</li>
+<li>Security Rules TAB</li>
+<li>Ingress Rules.</li>
 </ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Stateless</th><th>Source</th><th>Source Port Range</th></tr>
+</thead>
+<tbody>
+<tr><td>FALSE</td><td>CIDR <code>0.0.0.0/0</code></td><td><em>(leave empty)</em></td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Protocol</th><th>Port</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td>TCP</td><td><code>22</code></td><td>SSH</td></tr>
+<tr><td>TCP</td><td><code>60000-61000</code></td><td>MOSH</td></tr>
+<tr><td>TCP</td><td><code>4000</code></td><td>LiteLLM</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="aws-vm"><a class="header" href="#aws-vm"><a href="aws-vm.html">AWS VM</a></a></h3>
+<p>allow MOSH on <code>AWS VM</code></p>
 <pre><code class="language-bash">ip="203.0.113.25"
 instance_id="i-0b7c12ada840f70ab"
 gh_group=$(aws ec2 describe-instances --instance-ids $instance_id --region $AWS_REGION --query 'Reservations[0].Instances[0].SecurityGroups[0].GroupId' --output text)
@@ -1958,61 +1990,9 @@ aws ec2 authorize-security-group-ingress --group-id $gh_group --ip-permissions "
 aws ec2 revoke-security-group-ingress --group-id $gh_group --security-group-rule-ids $instance_id --region $AWS_REGION
 
 aws ec2 authorize-security-group-ingress --group-id $gh_group --ip-permissions "IpProtocol=udp,FromPort=60000,ToPort=61000,IpRanges=[{CidrIp=$ip/32,Description=Mosh}]" --region $AWS_REGION
-
-
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="create-oracle-vm"><a class="header" href="#create-oracle-vm">Create Oracle VM</a></h1>
-<p>To set up a free VPS on <code>cloud.oracle.com</code>, you should use a specific RSA key.</p>
-<h2 id="1-generate-the-rsa-key-pair"><a class="header" href="#1-generate-the-rsa-key-pair">1. Generate the RSA key pair</a></h2>
-<pre><code class="language-bash">openssl genrsa -out ~/.ssh/oracle-private.pem 4096 &amp;&amp; \
-openssl rsa -in ~/.ssh/oracle-private.pem -pubout -out ~/.ssh/oracle-public-pem.pem &amp;&amp; \
-chmod 600 ~/.ssh/oracle-private.pem &amp;&amp; chmod 644 ~/.ssh/oracle-public-pem.pem
-</code></pre>
-<h2 id="2-upload-the-public-key-to-oracle"><a class="header" href="#2-upload-the-public-key-to-oracle">2. Upload the public key to Oracle</a></h2>
-<p>Upload the public key into Oracle under <strong>My Profile → API Keys</strong>.</p>
-<p>Oracle will generate a config text, then copy it and paste it into <code>~/.oci/config</code>, then update/edit the private key path inside <code>~/.oci/config</code>.</p>
-<h2 id="3-verify-the-fingerprint"><a class="header" href="#3-verify-the-fingerprint">3. Verify the fingerprint</a></h2>
-<p>The fingerprint shown on the webpage after uploading the public key should match the local key (uploading or pasting to the wrong key may produce a different fingerprint).</p>
-<p>The fingerprint is shown like:</p>
-<pre><code>23:d7:ad:69:dc:19:a7:d9:c1:20:e6:34:1b:a3:7d:a6
-</code></pre>
-<p>To check if they match:</p>
-<pre><code class="language-bash">$ python - &lt;&lt;'PY'
-import os
-import oci
-config = oci.config.from_file("~/.oci/config", "DEFAULT")
-key = os.path.abspath(os.path.expanduser(config["key_file"]))
-print("key_file:", key)
-print("exists:", os.path.exists(key))
-print("readable:", os.access(key, os.R_OK))
-PY
-
-# key_file: /home/ubuntu/oracle-freetier-instance-creation/oci_api_private_key.pem
-# exists: True
-# readable: True
-
-# use the same $KEY as above:
-$ KEY="/home/ubuntu/oracle-freetier-instance-creation/oci_api_private_key.pem"
-openssl pkey -in "$KEY" -check -noout
-openssl pkey -in "$KEY" -pubout -outform DER | openssl md5 -c
-# Key is valid
-# MD5(stdin)= 23:d7:ad:69:dc:19:a7:d9:c1:20:e6:34:1b:a3:7d:a6
-</code></pre>
-<h2 id="4-test-that-oci-works"><a class="header" href="#4-test-that-oci-works">4. Test that OCI works</a></h2>
-<pre><code class="language-bash">#!/usr/bin/env python3
-import oci
-
-config = oci.config.from_file("~/.oci/config", "DEFAULT")
-oci.config.validate_config(config)
-
-identity = oci.identity.IdentityClient(config)
-response = identity.get_user(config["user"])
-
-print(response.status)
-print(response.data.id)
-print(response.data.name)
-</code></pre>
+<h1 id="oracle-vm-1"><a href="#oracle-vm-1" class="header">Oracle VM</a></h1>
 
                     </main>
 

@@ -35,7 +35,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-1085a2da.js";
+            window.path_to_searchindex_js = "searchindex-4774a354.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-87864a59.js"></script>
@@ -180,9 +180,41 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <ul>
-<li><a href="./oracle-vm.html">Oracle vm</a></li>
+                        <h3 id="oracle-vm"><a class="header" href="#oracle-vm"><a href="./oracle-vm.html">Oracle vm</a></a></h3>
+<p>allow MOSH on <code>ORACLE VM</code>
+search for ingress in security_lists in vnc or subnet: start from this link: https://cloud.oracle.com/networking/vcns/</p>
+<p>latest (2027-01-01):</p>
+<ul>
+<li>Virtual Cloud Networks (select vnc from the list)</li>
+<li>securyty TAB</li>
+<li>Security Lists (security list from the list)</li>
+<li>Security Rules TAB</li>
+<li>Ingress Rules.</li>
 </ul>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Stateless</th><th>Source</th><th>Source Port Range</th></tr>
+</thead>
+<tbody>
+<tr><td>FALSE</td><td>CIDR <code>0.0.0.0/0</code></td><td><em>(leave empty)</em></td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Protocol</th><th>Port</th><th>Description</th></tr>
+</thead>
+<tbody>
+<tr><td>TCP</td><td><code>22</code></td><td>SSH</td></tr>
+<tr><td>TCP</td><td><code>60000-61000</code></td><td>MOSH</td></tr>
+<tr><td>TCP</td><td><code>4000</code></td><td>LiteLLM</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="aws-vm"><a class="header" href="#aws-vm"><a href="./aws-vm.html">AWS VM</a></a></h3>
+<p>allow MOSH on <code>AWS VM</code></p>
 <pre><code class="language-bash">ip="203.0.113.25"
 instance_id="i-0b7c12ada840f70ab"
 gh_group=$(aws ec2 describe-instances --instance-ids $instance_id --region $AWS_REGION --query 'Reservations[0].Instances[0].SecurityGroups[0].GroupId' --output text)
@@ -193,8 +225,6 @@ aws ec2 authorize-security-group-ingress --group-id $gh_group --ip-permissions "
 aws ec2 revoke-security-group-ingress --group-id $gh_group --security-group-rule-ids $instance_id --region $AWS_REGION
 
 aws ec2 authorize-security-group-ingress --group-id $gh_group --ip-permissions "IpProtocol=udp,FromPort=60000,ToPort=61000,IpRanges=[{CidrIp=$ip/32,Description=Mosh}]" --region $AWS_REGION
-
-
 </code></pre>
 
                     </main>
